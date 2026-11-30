@@ -6,7 +6,7 @@ import { createLassoxGateway } from '../src/gateway.js';
 
 const KEY = 'tenant-a-key-0123456789abcdef';
 const BASE = 'https://lassox.example.test';
-const COMPANY = 'CVR-1-34580820';
+const COMPANY = 'CVR-1-41526374';
 const UUID = '3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b';
 const BODY = { message: 'Customer Jane Doe not found', code: 'E_NOPE' };
 

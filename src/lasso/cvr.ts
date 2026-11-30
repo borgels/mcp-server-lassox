@@ -73,7 +73,7 @@ export function parseCvrEntityInput(input: CvrEntityInput): string {
   if (input.lassoId) {
     const lassoId = input.lassoId.trim();
     if (!/^CVR-[123]-\d+$/.test(lassoId)) {
-      throw new Error('lassoId must match the CVR Lasso ID format, for example CVR-1-34580820.');
+      throw new Error('lassoId must match the CVR Lasso ID format, for example CVR-1-41526374.');
     }
 
     return lassoId;

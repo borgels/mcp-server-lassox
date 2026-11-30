@@ -4,12 +4,12 @@ import { getCreditsafeRating, resolveCvr } from '../src/lasso/creditsafe.js';
 
 describe('creditsafe helpers', () => {
   it('extracts CVR from a company Lasso ID', () => {
-    expect(resolveCvr({ lassoId: 'CVR-1-34580820' })).toBe('34580820');
+    expect(resolveCvr({ lassoId: 'CVR-1-41526374' })).toBe('41526374');
   });
 
   it('accepts raw 8-digit CVR', () => {
-    expect(resolveCvr({ cvr: '34580820' })).toBe('34580820');
-    expect(resolveCvr({ cvr: 34580820 })).toBe('34580820');
+    expect(resolveCvr({ cvr: '41526374' })).toBe('41526374');
+    expect(resolveCvr({ cvr: 41526374 })).toBe('41526374');
   });
 
   it('rejects non-8-digit CVR', () => {
@@ -18,7 +18,7 @@ describe('creditsafe helpers', () => {
   });
 
   it('rejects non-company Lasso IDs', () => {
-    expect(() => resolveCvr({ lassoId: 'CVR-3-4004094652' })).toThrow(/companies/);
+    expect(() => resolveCvr({ lassoId: 'CVR-3-4000000001' })).toThrow(/companies/);
   });
 
   it('requires either cvr or lassoId', () => {
@@ -29,19 +29,19 @@ describe('creditsafe helpers', () => {
 describe('creditsafe endpoint', () => {
   it('builds the rating URL with skipCache=true', async () => {
     const { client, fetchMock } = createCapturingClient();
-    await getCreditsafeRating(client, { cvr: '34580820', skipCache: true });
+    await getCreditsafeRating(client, { cvr: '41526374', skipCache: true });
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      'https://example.test/data/creditsafe/rating/34580820?skipCache=true',
+      'https://example.test/data/creditsafe/rating/41526374?skipCache=true',
     );
   });
 
   it('omits skipCache when not set', async () => {
     const { client, fetchMock } = createCapturingClient();
-    await getCreditsafeRating(client, { lassoId: 'CVR-1-34580820' });
+    await getCreditsafeRating(client, { lassoId: 'CVR-1-41526374' });
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      'https://example.test/data/creditsafe/rating/34580820',
+      'https://example.test/data/creditsafe/rating/41526374',
     );
   });
 });

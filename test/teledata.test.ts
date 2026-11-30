@@ -8,9 +8,9 @@ import {
 
 describe('teledata helpers', () => {
   it('strips formatting and validates digits', () => {
-    expect(normalizePhoneNumber('+45 70 20 10 20')).toBe('+4570201020');
-    expect(normalizePhoneNumber('70-20-10-20')).toBe('70201020');
-    expect(normalizePhoneNumber('(70) 201020')).toBe('70201020');
+    expect(normalizePhoneNumber('+45 10 20 30 40')).toBe('+4510203040');
+    expect(normalizePhoneNumber('10-20-30-40')).toBe('10203040');
+    expect(normalizePhoneNumber('(10) 203040')).toBe('10203040');
   });
 
   it('rejects too-short or non-digit phone numbers', () => {
@@ -22,17 +22,17 @@ describe('teledata helpers', () => {
 describe('teledata endpoints', () => {
   it('GETs the company phonenumbers URL for a CVR-1 company', async () => {
     const { client, fetchMock } = createCapturingClient();
-    await getCompanyPhoneNumbers(client, { lassoId: 'CVR-1-34580820' });
+    await getCompanyPhoneNumbers(client, { lassoId: 'CVR-1-41526374' });
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      'https://example.test/data/teledata/CVR-1-34580820/phonenumbers',
+      'https://example.test/data/teledata/CVR-1-41526374/phonenumbers',
     );
   });
 
   it('refuses non-company Lasso IDs for company phones', async () => {
     const { client, fetchMock } = createCapturingClient();
     await expect(
-      getCompanyPhoneNumbers(client, { lassoId: 'CVR-3-4004094652' }),
+      getCompanyPhoneNumbers(client, { lassoId: 'CVR-3-4000000001' }),
     ).rejects.toThrow(/CVR-1/);
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -40,20 +40,20 @@ describe('teledata endpoints', () => {
   it('builds the reverse phone-lookup URL with includeCompany', async () => {
     const { client, fetchMock } = createCapturingClient();
     await lookupPhoneNumber(client, {
-      phoneNumber: '70 20 10 20',
+      phoneNumber: '10 20 30 40',
       includeCompany: true,
     });
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      'https://example.test/data/teledata/70201020?includeCompany=true',
+      'https://example.test/data/teledata/10203040?includeCompany=true',
     );
   });
 
   it('omits includeCompany when not set', async () => {
     const { client, fetchMock } = createCapturingClient();
-    await lookupPhoneNumber(client, { phoneNumber: '70201020' });
+    await lookupPhoneNumber(client, { phoneNumber: '10203040' });
 
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://example.test/data/teledata/70201020');
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://example.test/data/teledata/10203040');
   });
 });
 

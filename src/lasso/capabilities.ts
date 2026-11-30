@@ -55,8 +55,8 @@ export const LASSO_CAPABILITIES: LassoCapability[] = [
       'Fetch current CVR basic information for a company, production unit, or person.',
     risk: 'read',
     examples: [
-      { entityType: 'company', id: '34580820' },
-      { lassoId: 'CVR-1-34580820', fields: ['name', 'cvr', 'status', 'address.streetName'] },
+      { entityType: 'company', id: '41526374' },
+      { lassoId: 'CVR-1-41526374', fields: ['name', 'cvr', 'status', 'address.streetName'] },
     ],
     identifierFormats: ['CVR-1-{cvr}', 'CVR-2-{pNumber}', 'CVR-3-{personId}'],
     safetyNotes: [
@@ -73,7 +73,7 @@ export const LASSO_CAPABILITIES: LassoCapability[] = [
     risk: 'read',
     examples: [
       {
-        items: [{ entityType: 'company', id: '34580820' }, { lassoId: 'CVR-1-34580821' }],
+        items: [{ entityType: 'company', id: '41526374' }, { lassoId: 'CVR-1-41526375' }],
         concurrency: 8,
         fields: ['name', 'cvr', 'status', 'address.postalCode', 'industry.text'],
       },
@@ -106,7 +106,7 @@ export const LASSO_CAPABILITIES: LassoCapability[] = [
     title: 'Get CVR Entity History',
     description: 'Fetch historical CVR basic information for a company, production unit, or person.',
     risk: 'read',
-    examples: [{ lassoId: 'CVR-1-34580820' }],
+    examples: [{ lassoId: 'CVR-1-41526374' }],
     identifierFormats: ['CVR-1-{cvr}', 'CVR-2-{pNumber}', 'CVR-3-{personId}'],
     safetyNotes: ['Read-only. Historical responses are returned unchanged from Lassox.'],
     keywords: ['history', 'historical', 'entity', 'changes'],
@@ -117,7 +117,7 @@ export const LASSO_CAPABILITIES: LassoCapability[] = [
     description:
       'Fetch documented related entities: company to person/place, or production unit to company.',
     risk: 'read',
-    examples: [{ entityType: 'company', id: '34580820', relatedType: 'person' }],
+    examples: [{ entityType: 'company', id: '41526374', relatedType: 'person' }],
     identifierFormats: ['CVR-1-{cvr}', 'CVR-2-{pNumber}'],
     safetyNotes: ['Read-only. Unsupported relation combinations are rejected before calling Lassox.'],
     keywords: ['related', 'relation', 'person', 'place', 'production unit'],
@@ -129,8 +129,8 @@ export const LASSO_CAPABILITIES: LassoCapability[] = [
       'Fetch annual report key figures (nøgletal) for a Danish company, converted by Lassox from XBRL.',
     risk: 'read',
     examples: [
-      { entityType: 'company', id: '34580820' },
-      { lassoId: 'CVR-1-34580820', currency: 'EUR' },
+      { entityType: 'company', id: '41526374' },
+      { lassoId: 'CVR-1-41526374', currency: 'EUR' },
     ],
     identifierFormats: ['CVR-1-{cvr}'],
     safetyNotes: [
@@ -156,8 +156,8 @@ export const LASSO_CAPABILITIES: LassoCapability[] = [
       'Fetch a person\'s professional network from Lassox: connected companies, current roles, and time-overlapping relations with other people.',
     risk: 'read',
     examples: [
-      { entityType: 'person', id: '4004094652' },
-      { lassoId: 'CVR-3-4004094652' },
+      { entityType: 'person', id: '4000000001' },
+      { lassoId: 'CVR-3-4000000001' },
     ],
     identifierFormats: ['CVR-3-{personId}'],
     safetyNotes: [
@@ -174,7 +174,7 @@ export const LASSO_CAPABILITIES: LassoCapability[] = [
     risk: 'read',
     examples: [
       {
-        ids: ['CVR-1-34580820'],
+        ids: ['CVR-1-41526374'],
         relationTypes: ['ownership'],
         enrichments: ['companyinfo', 'ultimateOwners'],
         outgoingDepth: 2,
@@ -205,8 +205,8 @@ export const LASSO_CAPABILITIES: LassoCapability[] = [
       'Fetch the Creditsafe credit rating for a Danish company via Lassox. Returns current and previous scores, descriptions, credit max, currency, and a PDF link.',
     risk: 'read',
     examples: [
-      { cvr: '34580820' },
-      { lassoId: 'CVR-1-34580820', skipCache: true },
+      { cvr: '41526374' },
+      { lassoId: 'CVR-1-41526374', skipCache: true },
     ],
     identifierFormats: ['8-digit CVR', 'CVR-1-{cvr}'],
     safetyNotes: [
@@ -220,7 +220,7 @@ export const LASSO_CAPABILITIES: LassoCapability[] = [
     title: 'Get Company Phone Numbers (Teledata)',
     description: 'Fetch phone numbers registered to a Danish company via the Lassox Teledata API.',
     risk: 'read',
-    examples: [{ entityType: 'company', id: '34580820' }, { lassoId: 'CVR-1-34580820' }],
+    examples: [{ entityType: 'company', id: '41526374' }, { lassoId: 'CVR-1-41526374' }],
     identifierFormats: ['CVR-1-{cvr}'],
     safetyNotes: ['Read-only. Only company Lasso IDs are accepted.'],
     keywords: ['teledata', 'phone', 'phonenumbers', 'telefon', 'numbers', 'subscriber'],
@@ -232,8 +232,8 @@ export const LASSO_CAPABILITIES: LassoCapability[] = [
       'Reverse-lookup a Danish phone number via Lassox Teledata. Returns subscriber name, address, supplier, and protection codes.',
     risk: 'read',
     examples: [
-      { phoneNumber: '70201020' },
-      { phoneNumber: '+4570201020', includeCompany: true },
+      { phoneNumber: '10203040' },
+      { phoneNumber: '+4510203040', includeCompany: true },
     ],
     identifierFormats: ['6-15 digit phone number, optional + prefix'],
     safetyNotes: [
@@ -249,8 +249,8 @@ export const LASSO_CAPABILITIES: LassoCapability[] = [
       'Run the Lassox Financial Analysis (Regnskabsanalyse) module on a Danish company. Returns HTML-formatted textual analysis plus the latest and previous reports.',
     risk: 'read',
     examples: [
-      { entityType: 'company', id: '34580820' },
-      { lassoId: 'CVR-1-34580820' },
+      { entityType: 'company', id: '41526374' },
+      { lassoId: 'CVR-1-41526374' },
     ],
     identifierFormats: ['CVR-1-{cvr}'],
     safetyNotes: [
@@ -336,8 +336,8 @@ export const LASSO_CAPABILITIES: LassoCapability[] = [
       'Add or remove entities (Lasso IDs) to/from Lassox lists (tags) in bulk. The only write tool in this server — it changes list membership, never CVR data.',
     risk: 'write',
     examples: [
-      { lassoIds: ['CVR-1-34580820'], tagsToAdd: ['cHfb90'] },
-      { lassoIds: ['CVR-1-34580820'], tagsToRemove: ['cHfb90'] },
+      { lassoIds: ['CVR-1-41526374'], tagsToAdd: ['cHfb90'] },
+      { lassoIds: ['CVR-1-41526374'], tagsToRemove: ['cHfb90'] },
     ],
     identifierFormats: ['CVR-{1|2|3}-{id} Lasso IDs', 'tagId from lassox_lists_index.'],
     safetyNotes: [
@@ -356,7 +356,7 @@ export const LASSO_CAPABILITIES: LassoCapability[] = [
     examples: [
       { scope: 'company', since: '2026-07-01', pageSize: 50 },
       { scope: 'reports', since: '2026-07-01', metadataOnly: true },
-      { scope: 'company', since: '2026-07-01', lassoIds: ['CVR-1-34580820'], fields: ['lassoId', 'name', 'status'] },
+      { scope: 'company', since: '2026-07-01', lassoIds: ['CVR-1-41526374'], fields: ['lassoId', 'name', 'status'] },
     ],
     identifierFormats: ['ISO date or datetime for since/max.'],
     safetyNotes: [

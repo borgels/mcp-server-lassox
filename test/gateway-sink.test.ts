@@ -29,7 +29,7 @@ const json = (body: unknown, status = 200) =>
 const upstream: typeof fetch = async url => {
   const path = new URL(String(url)).pathname;
   if (path === '/tags') return json([{ id: 'shared1', name: 'Kunder' }]);
-  if (path === '/data/cvr/search') return json({ results: [{ lassoId: 'CVR-1-34580820', name: 'Testfirma ApS' }], resultsReturned: 1 });
+  if (path === '/data/cvr/search') return json({ results: [{ lassoId: 'CVR-1-41526374', name: 'Testfirma ApS' }], resultsReturned: 1 });
   return json({ errorMessage: 'not found' }, 404);
 };
 
@@ -65,8 +65,8 @@ async function outputs(apiKey: string, viaFile = false): Promise<{ refused?: str
     await gw.callTool('lists_index', {}, { caller: 'person-1', requestId: 'r1', lassoUserId: 'u-1' }),
     await gw.callTool('cvr_search', { query: 'Testfirma', pageSize: 5 }),
     await gw.callTool('search_capabilities', { query: 'ownership' }),
-    await gw.callTool('cvr_get_entity', { lassoId: 'CVR-1-34580820' }),
-    await gw.callTool('list_change', { lassoIds: ['CVR-1-34580820'], tagsToAdd: ['shared1'] }),
+    await gw.callTool('cvr_get_entity', { lassoId: 'CVR-1-41526374' }),
+    await gw.callTool('list_change', { lassoIds: ['CVR-1-41526374'], tagsToAdd: ['shared1'] }),
     await gw.callTool('no_such_tool', {}),
     await gw.callTool('lists_index', { unknown: 1 }),
   ];

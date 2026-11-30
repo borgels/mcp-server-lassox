@@ -98,7 +98,7 @@ describe('changeListMembers', () => {
     const client = makeClient(fetchMock);
 
     const result = await changeListMembers(client, {
-      lassoIds: ['CVR-1-34580820'],
+      lassoIds: ['CVR-1-41526374'],
       tagsToAdd: ['shared1'],
     });
 
@@ -106,7 +106,7 @@ describe('changeListMembers', () => {
     expect(String(url)).toBe('https://example.test/tags/change');
     expect(init?.method).toBe('POST');
     expect(JSON.parse(String(init?.body))).toEqual({
-      lassoIds: ['CVR-1-34580820'],
+      lassoIds: ['CVR-1-41526374'],
       tagsToAdd: ['shared1'],
       tagsToRemove: [],
     });

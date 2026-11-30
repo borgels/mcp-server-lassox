@@ -8,26 +8,26 @@ import {
 
 describe('network helpers', () => {
   it('rejects non-person Lasso IDs for the network endpoint', () => {
-    expect(() => assertPersonLassoId('CVR-1-34580820')).toThrow(/CVR-3/);
+    expect(() => assertPersonLassoId('CVR-1-41526374')).toThrow(/CVR-3/);
     expect(() => assertPersonLassoId('CVR-2-1011011010')).toThrow(/CVR-3/);
-    expect(() => assertPersonLassoId('CVR-3-4004094652')).not.toThrow();
+    expect(() => assertPersonLassoId('CVR-3-4000000001')).not.toThrow();
   });
 });
 
 describe('network endpoints', () => {
   it('GETs the network module URL for a person', async () => {
     const { client, fetchMock } = createCapturingClient();
-    await getCvrNetwork(client, { lassoId: 'CVR-3-4004094652' });
+    await getCvrNetwork(client, { lassoId: 'CVR-3-4000000001' });
 
     const [url, init] = fetchMock.mock.calls[0] ?? [];
-    expect(url).toBe('https://example.test/modules/network/CVR-3-4004094652');
+    expect(url).toBe('https://example.test/modules/network/CVR-3-4000000001');
     expect(init?.method).toBe('GET');
   });
 
   it('refuses non-person entities before calling Lassox', async () => {
     const { client, fetchMock } = createCapturingClient();
     await expect(
-      getCvrNetwork(client, { entityType: 'company' as never, id: '34580820' }),
+      getCvrNetwork(client, { entityType: 'company' as never, id: '41526374' }),
     ).rejects.toThrow(/CVR-3/);
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -35,7 +35,7 @@ describe('network endpoints', () => {
   it('POSTs the ownership graph with only the supplied fields', async () => {
     const { client, fetchMock } = createCapturingClient();
     await getOwnershipGraph(client, {
-      ids: ['CVR-1-34580820', 'CVR-3-4004094652'],
+      ids: ['CVR-1-41526374', 'CVR-3-4000000001'],
       enrichments: ['companyinfo', 'ultimateOwners'],
       outgoingDepth: 2,
     });
@@ -45,7 +45,7 @@ describe('network endpoints', () => {
     expect(init?.method).toBe('POST');
     const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
     expect(body).toEqual({
-      ids: ['CVR-1-34580820', 'CVR-3-4004094652'],
+      ids: ['CVR-1-41526374', 'CVR-3-4000000001'],
       relationTypes: ['ownership'],
       enrichments: ['companyinfo', 'ultimateOwners'],
       outgoingDepth: 2,
@@ -57,7 +57,7 @@ describe('network endpoints', () => {
   it('passes through onDate and custom relationTypes', async () => {
     const { client, fetchMock } = createCapturingClient();
     await getOwnershipGraph(client, {
-      ids: ['CVR-1-34580820'],
+      ids: ['CVR-1-41526374'],
       relationTypes: ['votingrights', 'unknownOwnership'],
       onDate: '2024-12-31',
     });

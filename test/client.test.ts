@@ -14,14 +14,14 @@ describe('LassoClient', () => {
   });
 
   it('sends the Lassox API key as a header', async () => {
-    const fetchMock = vi.fn<typeof fetch>(async () => jsonResponse({ lassoId: 'CVR-1-34580820' }));
+    const fetchMock = vi.fn<typeof fetch>(async () => jsonResponse({ lassoId: 'CVR-1-41526374' }));
     const client = new LassoClient({
       apiKey: 'secret-test-key',
       baseUrl: 'https://example.test',
       fetchImpl: fetchMock as unknown as typeof fetch,
     });
 
-    await client.get('/CVR-1-34580820');
+    await client.get('/CVR-1-41526374');
 
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(fetchMock.mock.calls[0]?.[1]?.headers).toMatchObject({
@@ -38,7 +38,7 @@ describe('LassoClient', () => {
       fetchImpl: fetchMock as unknown as typeof fetch,
     });
 
-    await expect(client.get('/CVR-1-34580820')).resolves.toEqual({ name: 'LASSO X A/S' });
+    await expect(client.get('/CVR-1-41526374')).resolves.toEqual({ name: 'LASSO X A/S' });
   });
 
   it('includes retry-after guidance for Lassox rate limits', async () => {
@@ -61,10 +61,10 @@ describe('LassoClient', () => {
       fetchImpl: fetchMock as unknown as typeof fetch,
     });
 
-    await expect(client.get('/CVR-1-34580820')).rejects.toThrow(/retry-after=17s/);
+    await expect(client.get('/CVR-1-41526374')).rejects.toThrow(/retry-after=17s/);
 
     try {
-      await client.get('/CVR-1-34580820');
+      await client.get('/CVR-1-41526374');
     } catch (error) {
       expect(error).toBeInstanceOf(LassoHttpError);
       expect((error as LassoHttpError).status).toBe(429);
@@ -88,7 +88,7 @@ describe('LassoClient', () => {
       fetchImpl: fetchMock as unknown as typeof fetch,
     });
 
-    await expect(client.get('/CVR-1-34580820')).rejects.toThrow(/^Lasso X API request failed with HTTP 503$/);
+    await expect(client.get('/CVR-1-41526374')).rejects.toThrow(/^Lasso X API request failed with HTTP 503$/);
   });
 
   it('redacts API key material from formatted errors', async () => {
@@ -108,7 +108,7 @@ describe('LassoClient', () => {
       fetchImpl: fetchMock as unknown as typeof fetch,
     });
 
-    await client.get('/CVR-1-34580820');
+    await client.get('/CVR-1-41526374');
 
     expect(timeoutSpy).toHaveBeenCalledWith(1234);
     timeoutSpy.mockRestore();
@@ -121,7 +121,7 @@ describe('LassoClient', () => {
       fetchImpl: vi.fn() as unknown as typeof fetch,
     });
 
-    await expect(client.get('/CVR-1-34580820')).rejects.toThrow('Missing LASSO_API_KEY');
+    await expect(client.get('/CVR-1-41526374')).rejects.toThrow('Missing LASSO_API_KEY');
   });
 
   it('refuses non-https base URLs to protect the API key', () => {
@@ -154,7 +154,7 @@ describe('LassoClient', () => {
       fetchImpl: fetchMock as unknown as typeof fetch,
     });
 
-    await client.post('/modules/reportanalysis/CVR-1-34580820');
+    await client.post('/modules/reportanalysis/CVR-1-41526374');
 
     const init = fetchMock.mock.calls[0]?.[1];
     expect(init?.method).toBe('POST');
@@ -199,7 +199,7 @@ describe('LassoClient', () => {
       fetchImpl: fetchMock as unknown as typeof fetch,
     });
 
-    await expect(client.post('/modules/reportanalysis/CVR-1-34580820')).rejects.toBeInstanceOf(
+    await expect(client.post('/modules/reportanalysis/CVR-1-41526374')).rejects.toBeInstanceOf(
       LassoHttpError,
     );
   });

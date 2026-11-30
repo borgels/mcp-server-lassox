@@ -9,6 +9,10 @@ async function main(): Promise<void> {
   if (!process.env.LASSO_API_KEY) {
     throw new Error('Set LASSO_API_KEY before running npm run smoke:live.');
   }
+  const cvr = process.env.LASSO_SMOKE_CVR;
+  if (!cvr || !/^\d{8}$/.test(cvr)) {
+    throw new Error('Set LASSO_SMOKE_CVR to the 8-digit CVR number of a company to look up.');
+  }
 
   const client = new LassoClient();
   const search = await searchCvr(client, {
@@ -21,14 +25,14 @@ async function main(): Promise<void> {
 
   const entity = await getCvrEntity(client, {
     entityType: 'company',
-    id: '34580820',
+    id: cvr,
   });
 
   console.log(JSON.stringify({ entity }, null, 2));
 
   const reports = await getCvrReports(client, {
     entityType: 'company',
-    id: '34580820',
+    id: cvr,
   });
 
   console.log(JSON.stringify({ reports }, null, 2));
@@ -36,7 +40,7 @@ async function main(): Promise<void> {
   if (process.env.LASSO_FINANCIAL_ANALYSIS === '1') {
     const analysis = await getFinancialAnalysis(client, {
       entityType: 'company',
-      id: '34580820',
+      id: cvr,
     });
 
     console.log(JSON.stringify({ analysis }, null, 2));
@@ -47,7 +51,7 @@ async function main(): Promise<void> {
   }
 
   if (process.env.LASSO_CREDITSAFE === '1') {
-    const credit = await getCreditsafeRating(client, { cvr: '34580820' });
+    const credit = await getCreditsafeRating(client, { cvr });
     console.log(JSON.stringify({ credit }, null, 2));
   } else {
     console.log('Skipping creditsafe_get_rating. Set LASSO_CREDITSAFE=1 to call it.');
@@ -56,7 +60,7 @@ async function main(): Promise<void> {
   if (process.env.LASSO_TELEDATA === '1') {
     const phones = await getCompanyPhoneNumbers(client, {
       entityType: 'company',
-      id: '34580820',
+      id: cvr,
     });
     console.log(JSON.stringify({ phones }, null, 2));
   } else {
@@ -65,7 +69,7 @@ async function main(): Promise<void> {
 
   if (process.env.LASSO_OWNERSHIP === '1') {
     const graph = await getOwnershipGraph(client, {
-      ids: ['CVR-1-34580820'],
+      ids: [`CVR-1-${cvr}`],
       enrichments: ['companyinfo'],
       outgoingDepth: 1,
     });
