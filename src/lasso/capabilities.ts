@@ -156,8 +156,8 @@ export const LASSO_CAPABILITIES: LassoCapability[] = [
       'Fetch a person\'s professional network from Lassox: connected companies, current roles, and time-overlapping relations with other people.',
     risk: 'read',
     examples: [
-      { entityType: 'person', id: '4004094652' },
-      { lassoId: 'CVR-3-4004094652' },
+      { entityType: 'person', id: '4000000001' },
+      { lassoId: 'CVR-3-4000000001' },
     ],
     identifierFormats: ['CVR-3-{personId}'],
     safetyNotes: [
@@ -232,8 +232,8 @@ export const LASSO_CAPABILITIES: LassoCapability[] = [
       'Reverse-lookup a Danish phone number via Lassox Teledata. Returns subscriber name, address, supplier, and protection codes.',
     risk: 'read',
     examples: [
-      { phoneNumber: '61626364' },
-      { phoneNumber: '+4561626364', includeCompany: true },
+      { phoneNumber: '10203040' },
+      { phoneNumber: '+4510203040', includeCompany: true },
     ],
     identifierFormats: ['6-15 digit phone number, optional + prefix'],
     safetyNotes: [

@@ -188,7 +188,7 @@ rest of the batch.
   "items": [
     { "entityType": "company", "id": "41526374" },
     { "lassoId": "CVR-1-47362514" },
-    { "entityType": "person", "id": "4004094652" }
+    { "entityType": "person", "id": "4000000001" }
   ],
   "concurrency": 8,
   "fields": ["name", "cvr", "status", "address.postalCode", "industry.text"]
@@ -212,7 +212,7 @@ The response summarises the run and preserves input order:
   "results": [
     { "index": 0, "label": "CVR-1-41526374", "ok": true, "data": { } },
     { "index": 1, "label": "CVR-1-47362514", "ok": true, "data": { } },
-    { "index": 2, "label": "CVR-3-4004094652", "ok": false, "error": "Lasso X API request failed with HTTP 404 | Lasso X found nothing at this address. Check the ids." }
+    { "index": 2, "label": "CVR-3-4000000001", "ok": false, "error": "Lasso X API request failed with HTTP 404 | Lasso X found nothing at this address. Check the ids." }
   ]
 }
 ```
@@ -276,7 +276,7 @@ Fetch a person's professional network — every company they have been connected
 ```json
 {
   "entityType": "person",
-  "id": "4004094652"
+  "id": "4000000001"
 }
 ```
 
@@ -344,7 +344,7 @@ Reverse-lookup a Danish phone number — subscriber name, address, supplier, pro
 
 ```json
 {
-  "phoneNumber": "+4561626364",
+  "phoneNumber": "+4510203040",
   "includeCompany": true
 }
 ```

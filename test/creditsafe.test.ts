@@ -18,7 +18,7 @@ describe('creditsafe helpers', () => {
   });
 
   it('rejects non-company Lasso IDs', () => {
-    expect(() => resolveCvr({ lassoId: 'CVR-3-4004094652' })).toThrow(/companies/);
+    expect(() => resolveCvr({ lassoId: 'CVR-3-4000000001' })).toThrow(/companies/);
   });
 
   it('requires either cvr or lassoId', () => {

@@ -8,9 +8,9 @@ import {
 
 describe('teledata helpers', () => {
   it('strips formatting and validates digits', () => {
-    expect(normalizePhoneNumber('+45 61 62 63 64')).toBe('+4561626364');
-    expect(normalizePhoneNumber('61-62-63-64')).toBe('61626364');
-    expect(normalizePhoneNumber('(61) 626364')).toBe('61626364');
+    expect(normalizePhoneNumber('+45 10 20 30 40')).toBe('+4510203040');
+    expect(normalizePhoneNumber('10-20-30-40')).toBe('10203040');
+    expect(normalizePhoneNumber('(10) 203040')).toBe('10203040');
   });
 
   it('rejects too-short or non-digit phone numbers', () => {
@@ -32,7 +32,7 @@ describe('teledata endpoints', () => {
   it('refuses non-company Lasso IDs for company phones', async () => {
     const { client, fetchMock } = createCapturingClient();
     await expect(
-      getCompanyPhoneNumbers(client, { lassoId: 'CVR-3-4004094652' }),
+      getCompanyPhoneNumbers(client, { lassoId: 'CVR-3-4000000001' }),
     ).rejects.toThrow(/CVR-1/);
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -40,20 +40,20 @@ describe('teledata endpoints', () => {
   it('builds the reverse phone-lookup URL with includeCompany', async () => {
     const { client, fetchMock } = createCapturingClient();
     await lookupPhoneNumber(client, {
-      phoneNumber: '61 62 63 64',
+      phoneNumber: '10 20 30 40',
       includeCompany: true,
     });
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      'https://example.test/data/teledata/61626364?includeCompany=true',
+      'https://example.test/data/teledata/10203040?includeCompany=true',
     );
   });
 
   it('omits includeCompany when not set', async () => {
     const { client, fetchMock } = createCapturingClient();
-    await lookupPhoneNumber(client, { phoneNumber: '61626364' });
+    await lookupPhoneNumber(client, { phoneNumber: '10203040' });
 
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://example.test/data/teledata/61626364');
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://example.test/data/teledata/10203040');
   });
 });
 

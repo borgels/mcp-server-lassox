@@ -8,7 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## 0.8.2
 
 - Examples, tool hints and tests now use made-up CVR numbers (41526374,
-  47362514) and a made-up phone number (61626364) instead of real ones. The
+  47362514), a made-up person id (4000000001) and a phone number that cannot
+  belong to a subscriber (10203040) instead of real ones. The
   live smoke test reads the CVR to look up from `LASSO_SMOKE_CVR`.
 - CI and publish workflows check out the code with `persist-credentials: false`,
   so the GitHub token is not left in the checkout.

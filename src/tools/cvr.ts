@@ -72,7 +72,7 @@ const personEntityInputShape = {
   lassoId: z
     .string()
     .trim()
-    .regex(/^CVR-3-\d+$/, 'Use a CVR person Lasso ID like CVR-3-4004094652.')
+    .regex(/^CVR-3-\d+$/, 'Use a CVR person Lasso ID like CVR-3-4000000001.')
     .optional(),
   entityType: z.literal('person').optional(),
   id: z.union([z.string().trim().min(1), z.number().int().positive()]).optional(),
