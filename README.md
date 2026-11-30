@@ -147,7 +147,7 @@ Fetch current CVR basic information.
 ```json
 {
   "entityType": "company",
-  "id": "34580820"
+  "id": "41526374"
 }
 ```
 
@@ -155,7 +155,7 @@ You can also pass a full Lasso ID:
 
 ```json
 {
-  "lassoId": "CVR-1-34580820"
+  "lassoId": "CVR-1-41526374"
 }
 ```
 
@@ -170,7 +170,7 @@ full record is ~14 KB). Paths descend nested objects and map over arrays:
 
 ```json
 {
-  "lassoId": "CVR-1-34580820",
+  "lassoId": "CVR-1-41526374",
   "fields": ["name", "cvr", "status", "address.streetName", "address.postalCode", "industry.text"]
 }
 ```
@@ -186,8 +186,8 @@ rest of the batch.
 ```json
 {
   "items": [
-    { "entityType": "company", "id": "34580820" },
-    { "lassoId": "CVR-1-24256790" },
+    { "entityType": "company", "id": "41526374" },
+    { "lassoId": "CVR-1-47362514" },
     { "entityType": "person", "id": "4004094652" }
   ],
   "concurrency": 8,
@@ -210,8 +210,8 @@ The response summarises the run and preserves input order:
   "succeeded": 2,
   "failed": 1,
   "results": [
-    { "index": 0, "label": "CVR-1-34580820", "ok": true, "data": { } },
-    { "index": 1, "label": "CVR-1-24256790", "ok": true, "data": { } },
+    { "index": 0, "label": "CVR-1-41526374", "ok": true, "data": { } },
+    { "index": 1, "label": "CVR-1-47362514", "ok": true, "data": { } },
     { "index": 2, "label": "CVR-3-4004094652", "ok": false, "error": "Lasso X API request failed with HTTP 404 | Lasso X found nothing at this address. Check the ids." }
   ]
 }
@@ -219,7 +219,7 @@ The response summarises the run and preserves input order:
 
 When the MCP client includes a `progressToken` in the request, the server emits
 `notifications/progress` as each item settles (`progress` = items completed,
-`total` = batch size, `message` = e.g. `2/3 — CVR-1-24256790 ok`), so the client
+`total` = batch size, `message` = e.g. `2/3 — CVR-1-47362514 ok`), so the client
 can show live progress for large batches.
 
 ### `cvr_get_entity_history`
@@ -228,7 +228,7 @@ Fetch historical CVR basic information:
 
 ```json
 {
-  "lassoId": "CVR-1-34580820"
+  "lassoId": "CVR-1-41526374"
 }
 ```
 
@@ -241,7 +241,7 @@ Fetch annual report key figures (nøgletal) for a Danish company. Returns Lassox
 ```json
 {
   "entityType": "company",
-  "id": "34580820"
+  "id": "41526374"
 }
 ```
 
@@ -249,7 +249,7 @@ Optional ISO 4217 `currency` code triggers Lassox currency conversion:
 
 ```json
 {
-  "lassoId": "CVR-1-34580820",
+  "lassoId": "CVR-1-41526374",
   "currency": "EUR"
 }
 ```
@@ -263,7 +263,7 @@ Run the Lassox Financial Analysis (Regnskabsanalyse) module on a Danish company.
 ```json
 {
   "entityType": "company",
-  "id": "34580820"
+  "id": "41526374"
 }
 ```
 
@@ -288,7 +288,7 @@ Build an ownership and voting-rights graph for one or more entities, with option
 
 ```json
 {
-  "ids": ["CVR-1-34580820"],
+  "ids": ["CVR-1-41526374"],
   "relationTypes": ["ownership"],
   "enrichments": ["companyinfo", "ultimateOwners"],
   "outgoingDepth": 2
@@ -311,7 +311,7 @@ Fetch the Creditsafe credit rating for a Danish company. Returns current and pre
 
 ```json
 {
-  "cvr": "34580820"
+  "cvr": "41526374"
 }
 ```
 
@@ -319,7 +319,7 @@ Or use a Lasso ID and force a fresh upstream call:
 
 ```json
 {
-  "lassoId": "CVR-1-34580820",
+  "lassoId": "CVR-1-41526374",
   "skipCache": true
 }
 ```
@@ -332,7 +332,7 @@ Fetch phone numbers registered to a Danish company.
 
 ```json
 {
-  "lassoId": "CVR-1-34580820"
+  "lassoId": "CVR-1-41526374"
 }
 ```
 
@@ -344,7 +344,7 @@ Reverse-lookup a Danish phone number — subscriber name, address, supplier, pro
 
 ```json
 {
-  "phoneNumber": "+4570201020",
+  "phoneNumber": "+4561626364",
   "includeCompany": true
 }
 ```
@@ -358,7 +358,7 @@ Fetch documented related entities:
 ```json
 {
   "entityType": "company",
-  "id": "34580820",
+  "id": "41526374",
   "relatedType": "person"
 }
 ```
@@ -452,7 +452,7 @@ module) when the server sets `LASSO_ENABLE_WRITES=true`. Every list in
 
 ```json
 {
-  "lassoIds": ["CVR-1-34580820"],
+  "lassoIds": ["CVR-1-41526374"],
   "tagsToAdd": ["cHfb90"],
   "tagsToRemove": []
 }
@@ -556,10 +556,10 @@ npm test
 npm run build
 ```
 
-Run the optional live smoke test only when you have a valid Lassox API key:
+Run the optional live smoke test only when you have a valid Lassox API key. Set `LASSO_SMOKE_CVR` to the CVR number of a company you want to look up (the examples in this README use the made-up number 41526374):
 
 ```sh
-LASSO_API_KEY="your-api-key" npm run smoke:live
+LASSO_API_KEY="your-api-key" LASSO_SMOKE_CVR="<cvr>" npm run smoke:live
 ```
 
 ## Rate Limits
@@ -576,7 +576,7 @@ can run several gateway instances, for example one per tenant.
 import { createLassoxGateway, lassoxToolCatalog } from 'mcp-server-lassox/gateway';
 
 const gateway = createLassoxGateway({ apiKey: tenant.lassoApiKey, policy: { audit: record => log(record) } });
-const result = await gateway.callTool('cvr_get_entity', { lassoId: 'CVR-1-34580820' }, { caller: 'user-1', requestId: 'r-1' });
+const result = await gateway.callTool('cvr_get_entity', { lassoId: 'CVR-1-41526374' }, { caller: 'user-1', requestId: 'r-1' });
 ```
 
 The module exports:

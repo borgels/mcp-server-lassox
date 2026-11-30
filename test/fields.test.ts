@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { selectFields } from '../src/lasso/fields.js';
 
 const entity = {
-  lassoId: 'CVR-1-34580820',
-  cvr: 34580820,
+  lassoId: 'CVR-1-41526374',
+  cvr: 41526374,
   name: 'LASSO X A/S',
   status: 'NORMAL',
   address: { streetName: 'Vesterbrogade', zipCode: '1620', city: 'København V' },
@@ -18,7 +18,7 @@ describe('selectFields', () => {
   });
 
   it('keeps only the requested top-level fields', () => {
-    expect(selectFields(entity, ['name', 'cvr'])).toEqual({ name: 'LASSO X A/S', cvr: 34580820 });
+    expect(selectFields(entity, ['name', 'cvr'])).toEqual({ name: 'LASSO X A/S', cvr: 41526374 });
   });
 
   it('descends into nested objects via dot paths', () => {

@@ -12,7 +12,7 @@ import {
 
 describe('CVR helpers', () => {
   it('builds CVR Lasso IDs from structured entity inputs', () => {
-    expect(buildCvrLassoId('company', '34580820')).toBe('CVR-1-34580820');
+    expect(buildCvrLassoId('company', '41526374')).toBe('CVR-1-41526374');
     expect(buildCvrLassoId('productionUnit', 1011011010)).toBe('CVR-2-1011011010');
     expect(buildCvrLassoId('person', '4000000001')).toBe('CVR-3-4000000001');
   });
@@ -54,34 +54,34 @@ describe('CVR endpoint URLs', () => {
     const url = await captureUrl(client =>
       getCvrEntity(client, {
         entityType: 'company',
-        id: '34580820',
+        id: '41526374',
       }),
     );
 
-    expect(url).toBe('https://example.test/CVR-1-34580820');
+    expect(url).toBe('https://example.test/CVR-1-41526374');
   });
 
   it('builds the entity history URL', async () => {
     const url = await captureUrl(client =>
       getCvrEntityHistory(client, {
-        lassoId: 'CVR-1-34580820',
+        lassoId: 'CVR-1-41526374',
       }),
     );
 
-    expect(url).toBe('https://example.test/CVR-1-34580820/history');
+    expect(url).toBe('https://example.test/CVR-1-41526374/history');
   });
 
   it('builds the related entities URL', async () => {
     const url = await captureUrl(client =>
       getRelatedEntities(client, {
         entityType: 'company',
-        id: '34580820',
+        id: '41526374',
         relatedType: 'person',
         history: true,
       }),
     );
 
-    expect(url).toBe('https://example.test/CVR-1-34580820/related/person/history');
+    expect(url).toBe('https://example.test/CVR-1-41526374/related/person/history');
   });
 });
 
@@ -107,7 +107,7 @@ describe('getCvrEntitiesBatch', () => {
         items: [
           { lassoId: 'CVR-1-1' },
           { lassoId: 'CVR-1-2' },
-          { entityType: 'company', id: '34580820' },
+          { entityType: 'company', id: '41526374' },
         ],
         concurrency: 1,
       },
@@ -127,7 +127,7 @@ describe('getCvrEntitiesBatch', () => {
     expect(result.failed).toBe(1);
     expect(result.results[1]).toMatchObject({ index: 1, label: 'CVR-1-2', ok: false });
     expect(result.results[1]?.error).toContain('404');
-    expect(result.results[2]).toMatchObject({ label: 'CVR-1-34580820', ok: true });
+    expect(result.results[2]).toMatchObject({ label: 'CVR-1-41526374', ok: true });
     expect(progress.map(p => p.completed)).toEqual([1, 2, 3]);
   });
 
@@ -150,7 +150,7 @@ describe('getCvrEntitiesBatch', () => {
 
   it('projects each entity to the requested fields', async () => {
     const fetchMock = vi.fn<typeof fetch>(async () =>
-      jsonResponse({ name: 'LASSO X A/S', cvr: 34580820, status: 'NORMAL', address: { zipCode: '1620' } }),
+      jsonResponse({ name: 'LASSO X A/S', cvr: 41526374, status: 'NORMAL', address: { zipCode: '1620' } }),
     );
     const client = new LassoClient({
       apiKey: 'test-key',
@@ -159,7 +159,7 @@ describe('getCvrEntitiesBatch', () => {
     });
 
     const result = await getCvrEntitiesBatch(client, {
-      items: [{ lassoId: 'CVR-1-34580820' }],
+      items: [{ lassoId: 'CVR-1-41526374' }],
       fields: ['name', 'address.zipCode'],
     });
 
@@ -175,7 +175,7 @@ describe('getCvrEntitiesBatch', () => {
 describe('getCvrEntity field projection', () => {
   it('projects the response when fields are provided', async () => {
     const fetchMock = vi.fn<typeof fetch>(async () =>
-      jsonResponse({ name: 'LASSO X A/S', cvr: 34580820, status: 'NORMAL' }),
+      jsonResponse({ name: 'LASSO X A/S', cvr: 41526374, status: 'NORMAL' }),
     );
     const client = new LassoClient({
       apiKey: 'test-key',
@@ -183,8 +183,8 @@ describe('getCvrEntity field projection', () => {
       fetchImpl: fetchMock as unknown as typeof fetch,
     });
 
-    const entity = await getCvrEntity(client, { lassoId: 'CVR-1-34580820', fields: ['name', 'cvr'] });
-    expect(entity).toEqual({ name: 'LASSO X A/S', cvr: 34580820 });
+    const entity = await getCvrEntity(client, { lassoId: 'CVR-1-41526374', fields: ['name', 'cvr'] });
+    expect(entity).toEqual({ name: 'LASSO X A/S', cvr: 41526374 });
   });
 });
 

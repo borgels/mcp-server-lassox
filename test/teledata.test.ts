@@ -8,9 +8,9 @@ import {
 
 describe('teledata helpers', () => {
   it('strips formatting and validates digits', () => {
-    expect(normalizePhoneNumber('+45 70 20 10 20')).toBe('+4570201020');
-    expect(normalizePhoneNumber('70-20-10-20')).toBe('70201020');
-    expect(normalizePhoneNumber('(70) 201020')).toBe('70201020');
+    expect(normalizePhoneNumber('+45 61 62 63 64')).toBe('+4561626364');
+    expect(normalizePhoneNumber('61-62-63-64')).toBe('61626364');
+    expect(normalizePhoneNumber('(61) 626364')).toBe('61626364');
   });
 
   it('rejects too-short or non-digit phone numbers', () => {
@@ -22,10 +22,10 @@ describe('teledata helpers', () => {
 describe('teledata endpoints', () => {
   it('GETs the company phonenumbers URL for a CVR-1 company', async () => {
     const { client, fetchMock } = createCapturingClient();
-    await getCompanyPhoneNumbers(client, { lassoId: 'CVR-1-34580820' });
+    await getCompanyPhoneNumbers(client, { lassoId: 'CVR-1-41526374' });
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      'https://example.test/data/teledata/CVR-1-34580820/phonenumbers',
+      'https://example.test/data/teledata/CVR-1-41526374/phonenumbers',
     );
   });
 
@@ -40,20 +40,20 @@ describe('teledata endpoints', () => {
   it('builds the reverse phone-lookup URL with includeCompany', async () => {
     const { client, fetchMock } = createCapturingClient();
     await lookupPhoneNumber(client, {
-      phoneNumber: '70 20 10 20',
+      phoneNumber: '61 62 63 64',
       includeCompany: true,
     });
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      'https://example.test/data/teledata/70201020?includeCompany=true',
+      'https://example.test/data/teledata/61626364?includeCompany=true',
     );
   });
 
   it('omits includeCompany when not set', async () => {
     const { client, fetchMock } = createCapturingClient();
-    await lookupPhoneNumber(client, { phoneNumber: '70201020' });
+    await lookupPhoneNumber(client, { phoneNumber: '61626364' });
 
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://example.test/data/teledata/70201020');
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://example.test/data/teledata/61626364');
   });
 });
 

@@ -17,7 +17,7 @@ import { registerCvrTools } from '../src/tools/cvr.js';
 const KEY = 'tenant-a-key-0123456789abcdef';
 const OTHER = 'tenant-b-key-fedcba9876543210';
 const BASE = 'https://lassox.example.test';
-const COMPANY = 'CVR-1-34580820';
+const COMPANY = 'CVR-1-41526374';
 
 let dir: string;
 
@@ -325,7 +325,7 @@ describe('Lasso X gateway input', () => {
       content: [{ type: 'text', text: 'Unsupported Lasso X gateway tool.' }],
     });
     for (const name of ['creditsafe_get_rating', 'teledata_lookup_phone', 'cvr_batch_get_entities', 'cvr_get_network']) {
-      const result = await gateway.callTool(name, { cvr: '34580820' });
+      const result = await gateway.callTool(name, { cvr: '41526374' });
       expect(result.isError, name).toBe(true);
     }
     expect(fetchImpl).not.toHaveBeenCalled();

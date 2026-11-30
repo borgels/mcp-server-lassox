@@ -8,7 +8,7 @@ import {
 
 describe('network helpers', () => {
   it('rejects non-person Lasso IDs for the network endpoint', () => {
-    expect(() => assertPersonLassoId('CVR-1-34580820')).toThrow(/CVR-3/);
+    expect(() => assertPersonLassoId('CVR-1-41526374')).toThrow(/CVR-3/);
     expect(() => assertPersonLassoId('CVR-2-1011011010')).toThrow(/CVR-3/);
     expect(() => assertPersonLassoId('CVR-3-4004094652')).not.toThrow();
   });
@@ -27,7 +27,7 @@ describe('network endpoints', () => {
   it('refuses non-person entities before calling Lassox', async () => {
     const { client, fetchMock } = createCapturingClient();
     await expect(
-      getCvrNetwork(client, { entityType: 'company' as never, id: '34580820' }),
+      getCvrNetwork(client, { entityType: 'company' as never, id: '41526374' }),
     ).rejects.toThrow(/CVR-3/);
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -35,7 +35,7 @@ describe('network endpoints', () => {
   it('POSTs the ownership graph with only the supplied fields', async () => {
     const { client, fetchMock } = createCapturingClient();
     await getOwnershipGraph(client, {
-      ids: ['CVR-1-34580820', 'CVR-3-4004094652'],
+      ids: ['CVR-1-41526374', 'CVR-3-4004094652'],
       enrichments: ['companyinfo', 'ultimateOwners'],
       outgoingDepth: 2,
     });
@@ -45,7 +45,7 @@ describe('network endpoints', () => {
     expect(init?.method).toBe('POST');
     const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
     expect(body).toEqual({
-      ids: ['CVR-1-34580820', 'CVR-3-4004094652'],
+      ids: ['CVR-1-41526374', 'CVR-3-4004094652'],
       relationTypes: ['ownership'],
       enrichments: ['companyinfo', 'ultimateOwners'],
       outgoingDepth: 2,
@@ -57,7 +57,7 @@ describe('network endpoints', () => {
   it('passes through onDate and custom relationTypes', async () => {
     const { client, fetchMock } = createCapturingClient();
     await getOwnershipGraph(client, {
-      ids: ['CVR-1-34580820'],
+      ids: ['CVR-1-41526374'],
       relationTypes: ['votingrights', 'unknownOwnership'],
       onDate: '2024-12-31',
     });

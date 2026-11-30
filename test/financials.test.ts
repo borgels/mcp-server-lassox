@@ -10,34 +10,34 @@ describe('financials helpers', () => {
   it('rejects non-company Lasso IDs', () => {
     expect(() => assertCompanyLassoId('CVR-2-1011011010')).toThrow(/CVR-1/);
     expect(() => assertCompanyLassoId('CVR-3-4000000001')).toThrow(/CVR-1/);
-    expect(() => assertCompanyLassoId('CVR-1-34580820')).not.toThrow();
+    expect(() => assertCompanyLassoId('CVR-1-41526374')).not.toThrow();
   });
 });
 
 describe('financials endpoints', () => {
   it('builds the reports URL with currency conversion', async () => {
     const { call, fetchMock } = createCapturingClient();
-    await getCvrReports(call, { lassoId: 'CVR-1-34580820', currency: 'EUR' });
+    await getCvrReports(call, { lassoId: 'CVR-1-41526374', currency: 'EUR' });
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      'https://example.test/CVR-1-34580820/reports?currency=EUR',
+      'https://example.test/CVR-1-41526374/reports?currency=EUR',
     );
     expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('GET');
   });
 
   it('omits the currency parameter when none is provided', async () => {
     const { call, fetchMock } = createCapturingClient();
-    await getCvrReports(call, { entityType: 'company', id: '34580820' });
+    await getCvrReports(call, { entityType: 'company', id: '41526374' });
 
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://example.test/CVR-1-34580820/reports');
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://example.test/CVR-1-41526374/reports');
   });
 
   it('POSTs to the financial analysis module endpoint', async () => {
     const { call, fetchMock } = createCapturingClient();
-    await getFinancialAnalysis(call, { lassoId: 'CVR-1-34580820' });
+    await getFinancialAnalysis(call, { lassoId: 'CVR-1-41526374' });
 
     const [url, init] = fetchMock.mock.calls[0] ?? [];
-    expect(url).toBe('https://example.test/modules/reportanalysis/CVR-1-34580820');
+    expect(url).toBe('https://example.test/modules/reportanalysis/CVR-1-41526374');
     expect(init?.method).toBe('POST');
     expect(init?.body).toBeUndefined();
   });

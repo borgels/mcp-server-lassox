@@ -13,7 +13,7 @@ export function normalizePhoneNumber(value: string): string {
   const stripped = value.replace(/[\s\-()]/g, '');
   if (!PHONE_PATTERN.test(stripped)) {
     throw new Error(
-      'phoneNumber must be 6-15 digits, optionally prefixed with +. Example: +4570201020 or 70201020.',
+      'phoneNumber must be 6-15 digits, optionally prefixed with +. Example: +4561626364 or 61626364.',
     );
   }
   return stripped;

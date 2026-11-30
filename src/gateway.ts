@@ -102,7 +102,7 @@ export type GatewayReadonlyJsonValue =
 
 /**
  * One Lasso X API request a tool may make: the method and the path template on the configured base URL
- * (`{lassoId}` is a CVR Lasso ID such as CVR-1-34580820, `{tagId}` a list id).
+ * (`{lassoId}` is a CVR Lasso ID such as CVR-1-41526374, `{tagId}` a list id).
  */
 export interface GatewayUpstreamOperation {
   readonly method: 'GET' | 'POST';

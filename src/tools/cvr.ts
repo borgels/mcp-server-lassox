@@ -32,7 +32,7 @@ const entityInputShape = {
   lassoId: z
     .string()
     .trim()
-    .regex(/^CVR-[123]-\d+$/, 'Use a CVR Lasso ID like CVR-1-34580820.')
+    .regex(/^CVR-[123]-\d+$/, 'Use a CVR Lasso ID like CVR-1-41526374.')
     .optional(),
   entityType: z.enum(['company', 'productionUnit', 'person']).optional(),
   id: z.union([z.string().trim().min(1), z.number().int().positive()]).optional(),
@@ -62,7 +62,7 @@ const companyEntityInputShape = {
   lassoId: z
     .string()
     .trim()
-    .regex(/^CVR-1-\d+$/, 'Use a CVR company Lasso ID like CVR-1-34580820.')
+    .regex(/^CVR-1-\d+$/, 'Use a CVR company Lasso ID like CVR-1-41526374.')
     .optional(),
   entityType: z.literal('company').optional(),
   id: z.union([z.string().trim().min(1), z.number().int().positive()]).optional(),
@@ -334,7 +334,7 @@ export function registerCvrTools(server: McpServer, client: LassoClient, options
         'Build an ownership and voting-rights graph for one or more Danish entities (companies and/or persons). Returns relations (with percentage ranges) and entities (with optional enrichment such as company info, person info, financial reports, and ultimate owner calculations). Lassox Module API; may require a separate subscription. Higher depth values traverse more edges and increase response size — start small.',
       inputSchema: {
         ids: z
-          .array(z.string().trim().regex(/^CVR-[123]-\d+$/, 'Each id must be a Lasso ID like CVR-1-34580820.'))
+          .array(z.string().trim().regex(/^CVR-[123]-\d+$/, 'Each id must be a Lasso ID like CVR-1-41526374.'))
           .min(1)
           .max(25)
           .describe('Lasso IDs to seed the graph from. CVR-1, CVR-2, or CVR-3 prefixes.'),
@@ -378,7 +378,7 @@ export function registerCvrTools(server: McpServer, client: LassoClient, options
         lassoId: z
           .string()
           .trim()
-          .regex(/^CVR-1-\d+$/, 'Use a CVR company Lasso ID like CVR-1-34580820.')
+          .regex(/^CVR-1-\d+$/, 'Use a CVR company Lasso ID like CVR-1-41526374.')
           .optional(),
         skipCache: z.boolean().default(false),
       },
@@ -472,7 +472,7 @@ export function registerCvrTools(server: McpServer, client: LassoClient, options
           'Add or remove entities (Lasso IDs) to/from Lassox lists (tags) in bulk. WRITE operation: modifies list membership in the shared Lasso portal — it never modifies CVR data. Idempotent per (entity, list) pair. Only lists visible to you (see lassox_lists_index) can be changed.',
         inputSchema: {
           lassoIds: z
-            .array(z.string().trim().regex(/^CVR-[123]-\d+$/, 'Each id must be a Lasso ID like CVR-1-34580820.'))
+            .array(z.string().trim().regex(/^CVR-[123]-\d+$/, 'Each id must be a Lasso ID like CVR-1-41526374.'))
             .min(1)
             .max(MAX_LIST_CHANGE_IDS),
           tagsToAdd: z.array(z.string().trim().min(1)).max(50).optional(),
