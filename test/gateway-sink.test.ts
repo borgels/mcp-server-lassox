@@ -1,4 +1,4 @@
-// The sink check (README, "Embedding"): nothing that leaves a gateway holds a piece of 6 characters of the key. Every
+// The sink check (docs/embedding.md): nothing that leaves a gateway holds a piece of 6 characters of the key. Every
 // output is checked in its final form; known counterexamples and keys spliced from real outputs.
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
