@@ -33,6 +33,7 @@ describe('Lassox tool hardening', () => {
       'cvr_search',
       'cvr_segment_search',
       'cvr_get_entity',
+      'cvr_company_profile',
       'cvr_batch_get_entities',
       'cvr_get_entity_history',
       'cvr_get_reports',

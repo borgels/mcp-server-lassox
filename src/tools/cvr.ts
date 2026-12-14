@@ -15,6 +15,7 @@ import {
 import { getCreditsafeRating } from '../lasso/creditsafe.js';
 import { getCvrChanges } from '../lasso/delta.js';
 import { getCvrReports, getFinancialAnalysis } from '../lasso/financials.js';
+import { companyProfileOutputSchema, getCompanyProfile } from '../lasso/profile.js';
 import { changeListMembers, getListEntities, getLists, MAX_LIST_CHANGE_IDS } from '../lasso/lists.js';
 import { getCvrNetwork, getOwnershipGraph } from '../lasso/network.js';
 import type { ListAccessScope } from '../lasso/identity.js';
@@ -221,6 +222,39 @@ export function registerCvrTools(server: McpServer, client: LassoClient, options
     async input =>
       runAuditedTool('cvr_get_entity', input, async () =>
         jsonToolResult(await getCvrEntity(client, input)),
+      ),
+  );
+
+  server.registerTool(
+    'cvr_company_profile',
+    {
+      title: 'Get Company Profile',
+      description:
+        'Look up one Danish company and get the essentials in a fixed form: name, CVR number, status, company form, address, industry, founding date, employees, management, legal owners, and the key figures of the latest two annual reports (revenue, gross profit, operating profit, profit before tax, profit, equity, assets; amounts as decimal strings with their currency). Provide the 8-digit CVR number or a CVR-1 Lasso ID. Use this for "look up company X" and "how is customer X doing"; use cvr_get_entity or cvr_get_reports for the full records.',
+      inputSchema: z
+        .object({
+          cvr: z
+            .union([
+              z.string().trim().regex(/^\d{8}$/, 'CVR must be 8 digits.'),
+              z.number().int().min(10000000).max(99999999),
+            ])
+            .optional()
+            .describe('CVR number, 8 digits.'),
+          lassoId: z
+            .string()
+            .trim()
+            .regex(/^CVR-1-\d{8}$/, 'Use a CVR company Lasso ID like CVR-1-41526374.')
+            .optional(),
+        })
+        .refine(input => (input.cvr !== undefined) !== (input.lassoId !== undefined), {
+          message: 'Provide exactly one of cvr and lassoId.',
+        }),
+      outputSchema: companyProfileOutputSchema,
+      annotations: TOOL_ANNOTATIONS,
+    },
+    async input =>
+      runAuditedTool('cvr_company_profile', input, async () =>
+        structuredToolResult(companyProfileOutputSchema, await getCompanyProfile(client, input)),
       ),
   );
 
@@ -686,6 +720,30 @@ function auditTarget(input: unknown): unknown {
     useLastLoad: value.useLastLoad,
     metadataOnly: value.metadataOnly,
   };
+}
+
+/** In front of an answer that did not fit the tool's fixed form: the call went through, the data is below as text. */
+export const OUTPUT_NOT_IN_FORM_NOTE =
+  "The call succeeded, but the answer did not match the tool's declared output form, so it is given as text only below. Do not repeat the call.";
+
+/**
+ * The result of a tool with a fixed form (outputSchema): the data as compact JSON text and as structuredContent, after
+ * checking it against the form. An answer that does not fit is never refused: it goes on as text only, behind a note
+ * that the call succeeded, marked as an error for the protocol only, because a client that has the form refuses a
+ * successful answer without structuredContent (and so does the SDK's own server).
+ */
+export function structuredToolResult(schema: z.ZodType, data: unknown) {
+  const text = JSON.stringify(data ?? null);
+  if (!schema.safeParse(data).success) {
+    return {
+      isError: true,
+      content: [
+        { type: 'text' as const, text: OUTPUT_NOT_IN_FORM_NOTE },
+        { type: 'text' as const, text },
+      ],
+    };
+  }
+  return { content: [{ type: 'text' as const, text }], structuredContent: data as Record<string, unknown> };
 }
 
 function jsonToolResult(data: unknown) {
