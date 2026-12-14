@@ -9,12 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - New read tool `cvr_company_profile` (MCP server and gateway): one company in a
   fixed answer form, from its CVR record and its annual reports. Name, CVR
-  number, status code, company form, address, industry, founding date,
-  employees, management and legal owners (at most ten each, with the total),
-  and the key figures of the latest two yearly reports (revenue, gross profit,
-  operating profit, profit before tax, profit, equity and assets as decimal
-  strings with the report's currency). `complete` is false when the reports
-  could not be read. No phone numbers, mail addresses or addresses of people.
+  number, status code, the company's own phone, mail and website, whether it
+  is protected against marketing, company form, address, industry, founding
+  date, employees, management and legal owners (at most ten each, with the
+  total), and the key figures of the latest two yearly reports (revenue, gross
+  profit, operating profit, profit before tax, profit, equity, assets, current
+  assets, cash and short-term liabilities as decimal strings with the report's
+  currency). `complete` is false when the reports could not be read or were
+  not a list of reports. No addresses or contact details of people.
 - The tool declares an `outputSchema` and returns its data as
   `structuredContent`. An answer that does not fit the form goes on as text
   only, behind a note that the call succeeded.

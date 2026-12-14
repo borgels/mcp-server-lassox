@@ -15,7 +15,7 @@ import { parseEmployeeInterval } from './segment.js';
  * - Ids as strings. Codes (status, company form, employee interval) as CVR gives them, never translated.
  * - `complete` is false when a part of the answer could not be read (the annual reports): the rest still stands.
  *
- * Nothing else of the record is passed on: no addresses of people, no phone numbers or mail addresses.
+ * Nothing else of the record is passed on: no addresses or contact details of people, only the company's own.
  */
 
 const DECIMAL = /^-?\d+\.\d{2}$/;
@@ -43,6 +43,9 @@ const reportShape = z.strictObject({
   profit: amount('Profit for the year (årets resultat)'),
   equity: amount('Equity (egenkapital)'),
   assets: amount('Total assets (balance)'),
+  currentAssets: amount('Current assets (omsætningsaktiver)'),
+  cashHoldings: amount('Cash and cash equivalents (likvider)'),
+  shortTermLiabilities: amount('Short-term liabilities other than provisions (kortfristet gæld)'),
   averageEmployees: z.number().nonnegative().nullable().describe('Average number of employees in the year, as reported.'),
   flagged: z
     .boolean()
@@ -75,6 +78,13 @@ export const companyProfileOutputShape = {
       'Status code as CVR gives it, untranslated: e.g. NORMAL, Aktiv, UNDERKONKURS, UNDERFRIVILLIGLIKVIDATION, UNDERTVANGSOPLØSNING, OPLØSTEFTERKONKURS, OPLØST, Ophørt.',
     ),
   statusSince: date().describe('The day the status last changed, YYYY-MM-DD.'),
+  phone: z.string().nullable().describe("The company's own phone number in CVR."),
+  email: z.string().nullable().describe("The company's own mail address in CVR."),
+  website: z.string().nullable().describe("The company's website in CVR."),
+  advertisingProtected: z
+    .boolean()
+    .nullable()
+    .describe('True when the company is protected against unsolicited marketing in CVR (reklamebeskyttet).'),
   form: z.strictObject({
     code: z.string().nullable().describe('CVR company form code, e.g. "80".'),
     shortName: z.string().nullable().describe('Short form, e.g. "ApS".'),
@@ -119,7 +129,9 @@ export const companyProfileOutputShape = {
   latestReport: reportShape.nullable().describe('The latest annual report (the company\'s own, not the group report).'),
   previousReport: reportShape.nullable().describe('The annual report before it, for comparison.'),
   reportCount: whole().describe('Number of annual reports read; null when they could not be read.'),
-  complete: z.boolean().describe('False when the annual reports could not be read; the CVR part still stands.'),
+  complete: z
+    .boolean()
+    .describe('False when the annual reports could not be read, or Lasso X answered with something that is not a list of reports; the CVR part still stands.'),
 };
 
 export const companyProfileOutputSchema = z.strictObject(companyProfileOutputShape);
@@ -193,6 +205,10 @@ export function companyProfile(lassoId: string, entityValue: unknown, reports: R
     name: text(entity.name),
     status: text(entity.status),
     statusSince: isoDate(entity.lastStatusChange),
+    phone: text(entity.phone),
+    email: text(entity.email),
+    website: text(entity.website),
+    advertisingProtected: typeof entity.commerciallyProtected === 'boolean' ? entity.commerciallyProtected : null,
     form: { code: digits(form.code), shortName: text(form.shortDescription), name: text(form.longDescription) },
     address: {
       street: text(address.address1),
@@ -267,10 +283,20 @@ function owners(value: unknown): CompanyProfile['owners'] {
   };
 }
 
-/** The company's own yearly reports, the latest first. Group reports (groupReport) are left out. */
-function yearlyReports(value: unknown): Report[] {
-  const list = Array.isArray(value) ? value : value && typeof value === 'object' ? [value] : [];
-  return list
+/**
+ * The company's own yearly reports, the latest first; group reports (groupReport) are left out. Null when the answer is
+ * not a list of reports (each an object with a report year or a period end): then the reports count as not read.
+ */
+function yearlyReports(value: unknown): Report[] | null {
+  if (!Array.isArray(value)) return null;
+  const isReport = (entry: unknown): boolean =>
+    !!entry &&
+    typeof entry === 'object' &&
+    !Array.isArray(entry) &&
+    (count((entry as Record<string, unknown>).reportYear) !== null ||
+      isoDate(record((entry as Record<string, unknown>).period).to) !== null);
+  if (!value.every(isReport)) return null;
+  return value
     .map(record)
     .filter(report => text(report.reportType) === null || text(report.reportType)?.toLowerCase() === 'yearly')
     .map(report => ({ report, end: isoDate(record(report.period).to) ?? '' }))
@@ -286,6 +312,9 @@ const MONEY_FIGURES = {
   profit: 'result',
   equity: 'equity',
   assets: 'assets',
+  currentAssets: 'currentAssets',
+  cashHoldings: 'cashHoldings',
+  shortTermLiabilities: 'shorttermLiabilities',
 } as const;
 
 function yearlyReport(report: Record<string, unknown>): Report {
@@ -327,14 +356,15 @@ function yearlyReport(report: Record<string, unknown>): Report {
 }
 
 /**
- * An amount as a decimal string with two decimals. A numeric string is padded as text, never through a float. Anything
- * with more decimals than two is null rather than rounded (borgels/mcp-server-template, src/example/invoices.ts).
+ * An amount as a decimal string with two decimals. A number is read in its shortest decimal form and padded as text,
+ * never through float arithmetic. Anything with more decimals than two, or written with an exponent, is null rather than
+ * rounded.
  */
 export function decimalString(value: unknown): string | null {
   if (typeof value === 'number') {
+    // The number's own shortest decimal form, read as text: no multiplying or rounding through a float.
     if (!Number.isFinite(value) || Math.abs(value) >= 1e15) return null;
-    const hundredths = Math.round(value * 100);
-    return Math.abs(value * 100 - hundredths) < 1e-6 ? (hundredths / 100).toFixed(2) : null;
+    value = String(value);
   }
   if (typeof value !== 'string') return null;
   const match = /^(-?\d+)(?:\.(\d{1,2}))?$/.exec(value.trim());

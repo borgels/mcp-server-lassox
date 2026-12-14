@@ -37,6 +37,8 @@ const ENTITY = {
   lifeTime: { from: '2019-03-01T00:00:00', to: null },
   phone: '10203040',
   email: 'kontakt@testfirma.example',
+  website: 'www.testfirma.example',
+  commerciallyProtected: true,
   address: {
     address1: 'Opdigtet Vej 12, 2. tv.',
     address2: '9999 Ingenby',
@@ -89,6 +91,9 @@ const report = (year: number, values: { gross: number; result: number; equity: n
   result: figure(values.result),
   equity: figure(values.equity),
   assets: figure(12964887),
+  currentAssets: figure(5234250),
+  cashHoldings: figure(2310832),
+  shorttermLiabilities: figure(7453294),
   employees: { unit: 'pure', value: 12, sources: ['AverageNumberOfEmployees'], possibleError: false, error: false },
   ...extra,
 });
@@ -105,6 +110,10 @@ const EXPECTED = {
   name: 'Testfirma ApS',
   status: 'NORMAL',
   statusSince: '2019-03-01',
+  phone: '10203040',
+  email: 'kontakt@testfirma.example',
+  website: 'www.testfirma.example',
+  advertisingProtected: true,
   form: { code: '80', shortName: 'ApS', name: 'Anpartsselskab' },
   address: { street: 'Opdigtet Vej 12, 2. tv.', postalCode: '9999', city: 'Ingenby', municipality: 'INGENBY', countryCode: 'DK' },
   industry: { code: '620100', text: 'Computerprogrammering' },
@@ -149,6 +158,9 @@ const EXPECTED = {
     profit: '255267.00',
     equity: '588478.00',
     assets: '12964887.00',
+    currentAssets: '5234250.00',
+    cashHoldings: '2310832.00',
+    shortTermLiabilities: '7453294.00',
     averageEmployees: 12,
     flagged: true,
   },
@@ -165,6 +177,9 @@ const EXPECTED = {
     profit: '180000.00',
     equity: '400000.00',
     assets: '12964887.00',
+    currentAssets: '5234250.00',
+    cashHoldings: '2310832.00',
+    shortTermLiabilities: '7453294.00',
     averageEmployees: 12,
     flagged: false,
   },
@@ -186,8 +201,8 @@ describe('cvr_company_profile mapping', () => {
     const profile = companyProfile(COMPANY, ENTITY, { ok: true, value: REPORTS });
     expect(profile).toEqual(EXPECTED);
     expect(companyProfileOutputSchema.safeParse(profile).success).toBe(true);
-    // Nothing of the record beyond the form: no phone, no mail, no addresses of people.
-    expect(JSON.stringify(profile)).not.toMatch(/10203040|kontakt@|Opdigtet Vej 1"/);
+    // Nothing of the record beyond the form: no addresses of people.
+    expect(JSON.stringify(profile)).not.toContain('"Opdigtet Vej 1"');
   });
 
   it('treats a missing reports resource (404) as no reports, and any other failure as incomplete', () => {
@@ -203,6 +218,14 @@ describe('cvr_company_profile mapping', () => {
     });
     expect(failed).toMatchObject({ latestReport: null, previousReport: null, reportCount: null, complete: false });
     expect(companyProfileOutputSchema.safeParse(failed).success).toBe(true);
+  });
+
+  it('counts an answer that is not a list of reports as not read', () => {
+    for (const value of [{}, { error: 'unavailable' }, [null], [{}], 'x', null]) {
+      const profile = companyProfile(COMPANY, ENTITY, { ok: true, value });
+      expect(profile, JSON.stringify(value)).toMatchObject({ latestReport: null, previousReport: null, reportCount: null, complete: false });
+    }
+    expect(companyProfile(COMPANY, ENTITY, { ok: true, value: [] })).toMatchObject({ reportCount: 0, complete: true });
   });
 
   it('gives null for what Lasso X did not give, and owners null without ownership data', () => {
@@ -232,6 +255,11 @@ describe('cvr_company_profile mapping', () => {
     const profile = companyProfile(COMPANY, ENTITY, { ok: true, value: [odd] });
     expect(profile.latestReport).toMatchObject({ currency: 'DKK', equity: null, assets: null, grossProfit: '1.00' });
     expect(decimalString(1.005)).toBe(null);
+    expect(decimalString(1.000000001)).toBe(null);
+    expect(decimalString(1e-7)).toBe(null);
+    expect(decimalString(1000000000.01)).toBe('1000000000.01');
+    expect(decimalString(-0.5)).toBe('-0.50');
+    expect(decimalString(1e15)).toBe(null);
     expect(decimalString(12.5)).toBe('12.50');
     expect(decimalString('-7')).toBe('-7.00');
   });
