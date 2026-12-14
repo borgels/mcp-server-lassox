@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.9.0
+
+- New read tool `cvr_company_profile` (MCP server and gateway): one company in a
+  fixed answer form, from its CVR record and its annual reports. Name, CVR
+  number, status code, company form, address, industry, founding date,
+  employees, management and legal owners (at most ten each, with the total),
+  and the key figures of the latest two yearly reports (revenue, gross profit,
+  operating profit, profit before tax, profit, equity and assets as decimal
+  strings with the report's currency). `complete` is false when the reports
+  could not be read. No phone numbers, mail addresses or addresses of people.
+- The tool declares an `outputSchema` and returns its data as
+  `structuredContent`. An answer that does not fit the form goes on as text
+  only, behind a note that the call succeeded.
+- Gateway: `lassoxGatewayTools` and `lassoxToolCatalog` carry `outputSchema`
+  (JSON Schema, object root) for a tool with a fixed form.
+
 ## 0.8.2
 
 - Examples, tool hints and tests now use made-up CVR numbers (41526374,

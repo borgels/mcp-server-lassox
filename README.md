@@ -16,6 +16,11 @@ This is an independent, unofficial project. It is not developed, endorsed or sup
 
 The answers below are shortened. The companies, people and numbers are made up.
 
+**"Look up Nordlys Byg ApS."**
+> Nordlys Byg ApS, CVR 41526374, is an active ApS in Aarhus (construction), founded 2016, with 23 employees. CEO Mette Holm; owned 100 % by Nordlys Holding ApS. Last year gross profit 9.4 million DKK, profit 1.2 million, equity 4.8 million.
+
+Uses `cvr_company_profile`: the essentials of one company and its last two annual reports, in a fixed form (`outputSchema` and `structuredContent`).
+
 **"Who owns Nordlys Byg ApS, and who is the ultimate owner?"**
 > Nordlys Byg ApS is owned 100 % by Nordlys Holding ApS, which is owned 60/40 by Mette Holm and Jonas Berg. Mette Holm is the ultimate owner.
 
@@ -50,7 +55,7 @@ Uses `teledata_lookup_phone`.
 
 | Area | Tools |
 |---|---|
-| Search and records | `cvr_search`, `cvr_get_entity`, `cvr_batch_get_entities`, `cvr_get_entity_history`, `cvr_get_related` |
+| Search and records | `cvr_search`, `cvr_company_profile`, `cvr_get_entity`, `cvr_batch_get_entities`, `cvr_get_entity_history`, `cvr_get_related` |
 | Accounts and credit | `cvr_get_reports`, `lassox_financial_analysis`, `creditsafe_get_rating` |
 | Owners and networks | `cvr_get_ownership_graph`, `cvr_get_network` |
 | Phone numbers | `teledata_get_company_phones`, `teledata_lookup_phone` |

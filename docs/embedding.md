@@ -30,7 +30,12 @@ The module exports:
   code (`http_<status>`, `timeout` or `error`), never as its message.
 - `lassoxGatewayTools`: the definitions (`name`, `title`, `description`,
   `riskLevel`, `enabledByDefault`, `inputSchema` as JSON Schema derived from
-  the zod schema the call is validated with).
+  the zod schema the call is validated with, and `outputSchema` for a tool
+  whose answer has a fixed form: today `cvr_company_profile`). A successful
+  call of such a tool returns its data as `structuredContent` in that form,
+  and the same data as JSON in the text. An answer that does not fit the form
+  (after redaction) goes on as text only, behind a note that the call
+  succeeded, without `structuredContent`.
 - `lassoxToolCatalog`: the same tools, deeply frozen, with `upstream` (method
   and path template of every Lasso X request the tool may make) and `broad`
   (true when the input chooses what kind of thing is read). Hosts can build
@@ -45,6 +50,7 @@ The module exports:
 | `search_capabilities` | read | on | no | none |
 | `cvr_search` | read | on | no | `GET /data/cvr/search` |
 | `cvr_get_entity` | read | on | no | `GET /{lassoId}` |
+| `cvr_company_profile` | read | on | no | `GET /{lassoId}`, `GET /{lassoId}/reports` |
 | `cvr_get_entity_history` | read | on | no | `GET /{lassoId}/history` |
 | `cvr_get_reports` | read | on | no | `GET /{lassoId}/reports` |
 | `financial_analysis` | read | on | no | `POST /modules/reportanalysis/{lassoId}` |

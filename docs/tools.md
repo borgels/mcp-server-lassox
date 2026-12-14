@@ -63,6 +63,18 @@ Example:
 
 Optional inputs include `status`, `continuationToken`, and structured `filters` such as `city`, `postalCode`, `street`, `email`, `telephone`, and `cvr`. Filters are converted to Lassox's documented `filter:value` query syntax.
 
+### `cvr_company_profile`
+
+One company in a fixed form (`outputSchema`; the answer comes as `structuredContent` too). Give the 8-digit CVR number or a CVR-1 Lasso ID:
+
+```json
+{ "cvr": "41526374" }
+```
+
+The answer: `lassoId`, `cvr`, `name`, `status` (the CVR status code, e.g. `NORMAL` or `UNDERKONKURS`, untranslated), `statusSince`, `form` (`code`, `shortName`, `name`), `address` (`street`, `postalCode`, `city`, `municipality`, `countryCode`), `industry` (`code`, `text`), `founded`, `ended`, `employees` (`count`, `fullTimeEquivalents`, `interval`, `intervalMin`, `intervalMax`, `registration`, `year`, `month`, `quarter`), `management` and `owners` (`total` and at most ten `people`, the CEO and the largest owner first; `owners` is null without ownership data in the subscription), `latestReport` and `previousReport` (`year`, `periodFrom`, `periodTo`, `publishedOn`, `currency`, `revenue`, `grossProfit`, `operatingProfit`, `profitBeforeTax`, `profit`, `equity`, `assets`, `averageEmployees`, `flagged`), `reportCount` and `complete`.
+
+Amounts are decimal strings with two decimals in the report's currency, dates are `YYYY-MM-DD`, and a value Lasso X did not give is `null`. `complete` is false when the annual reports could not be read; the CVR part still stands. A company without annual reports has `reportCount: 0`. Two Lasso X requests: `GET /{lassoId}` and `GET /{lassoId}/reports`. Only the company's own yearly reports are used, not group reports. No phone numbers, mail addresses or addresses of people are passed on.
+
 ### `cvr_get_entity`
 
 Fetch current CVR basic information.

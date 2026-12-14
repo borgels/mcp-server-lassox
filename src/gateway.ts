@@ -22,7 +22,7 @@ import {
   type InstancePolicy,
   type ResolvedInstancePolicy,
 } from './lasso/scope.js';
-import { registerCvrTools } from './tools/cvr.js';
+import { OUTPUT_NOT_IN_FORM_NOTE, registerCvrTools } from './tools/cvr.js';
 import { REDACTION_MARKER, SecretRedactor } from './upstream-http.js';
 
 /**
@@ -68,6 +68,13 @@ export interface GatewayToolDefinition {
   riskLevel: GatewayRiskLevel;
   enabledByDefault: boolean;
   inputSchema: GatewayJsonObject;
+  /**
+   * The fixed form of the tool's answer (MCP outputSchema), as JSON Schema with an object root, when the tool has one.
+   * A successful call then returns its data as `structuredContent` in this form, so a host can list the form and check
+   * each answer against it. An answer that does not fit goes on as text only, without structuredContent. Absent for a
+   * tool that passes Lasso X's data on as it is.
+   */
+  outputSchema?: GatewayJsonObject;
 }
 
 /**
@@ -117,6 +124,8 @@ export interface GatewayToolCatalogEntry {
   readonly riskLevel: GatewayRiskLevel;
   readonly enabledByDefault: boolean;
   readonly inputSchema: { readonly [key: string]: GatewayReadonlyJsonValue };
+  /** The fixed form of the tool's answer, when it has one (see GatewayToolDefinition.outputSchema). */
+  readonly outputSchema?: { readonly [key: string]: GatewayReadonlyJsonValue };
   /** Every Lasso X request the tool may make. Empty for a tool that does not call Lasso X. */
   readonly upstream: readonly GatewayUpstreamOperation[];
   /**
@@ -187,6 +196,16 @@ const GATEWAY_TOOLS: ReadonlyArray<{
     riskLevel: 'read',
     summary: 'CVR entity.',
     upstream: [get('/{lassoId}')],
+  },
+  {
+    name: 'cvr_company_profile',
+    registered: 'cvr_company_profile',
+    title: 'Get company profile',
+    description:
+      'Look up one Danish company: name, CVR number, status, form, address, industry, founding date, employees, management, owners and the key figures of the latest two annual reports, in a fixed form.',
+    riskLevel: 'read',
+    summary: 'Company profile.',
+    upstream: [get('/{lassoId}'), get('/{lassoId}/reports')],
   },
   {
     name: 'cvr_get_entity_history',
@@ -286,6 +305,8 @@ const GATEWAY_TOOLS: ReadonlyArray<{
 type RegisteredHandler = (input: Record<string, unknown>) => Promise<unknown>;
 interface RegisteredTool {
   inputSchema: z.ZodType;
+  /** The tool's fixed answer form, when it has one. */
+  outputSchema?: z.ZodType;
   handler: RegisteredHandler;
 }
 
@@ -310,8 +331,12 @@ function strictSchema(inputSchema: unknown): z.ZodType {
 function registeredTools(client: LassoClient): Map<string, RegisteredTool> {
   const tools = new Map<string, RegisteredTool>();
   const server = {
-    registerTool(name: string, config: { inputSchema?: unknown }, handler: RegisteredHandler): void {
-      tools.set(name, { inputSchema: strictSchema(config.inputSchema), handler });
+    registerTool(name: string, config: { inputSchema?: unknown; outputSchema?: unknown }, handler: RegisteredHandler): void {
+      tools.set(name, {
+        inputSchema: strictSchema(config.inputSchema),
+        ...(config.outputSchema instanceof z.ZodType ? { outputSchema: config.outputSchema } : {}),
+        handler,
+      });
     },
   };
   registerCvrTools(server as never, client, {
@@ -326,9 +351,9 @@ function registeredTools(client: LassoClient): Map<string, RegisteredTool> {
  * is validated with. `format` is dropped: validators such as Ajv reject
  * unknown formats in strict mode, and zod checks the values when the call runs.
  */
-function toJsonSchema(schema: z.ZodType): GatewayJsonObject {
+function toJsonSchema(schema: z.ZodType, io: 'input' | 'output' = 'input'): GatewayJsonObject {
   const { $schema: _ignored, ...json } = z.toJSONSchema(schema, {
-    io: 'input',
+    io,
     override: ctx => {
       delete (ctx.jsonSchema as Record<string, unknown>).format;
     },
@@ -363,6 +388,7 @@ function definition(tool: (typeof GATEWAY_TOOLS)[number]): GatewayToolDefinition
     riskLevel: tool.riskLevel,
     enabledByDefault: tool.riskLevel === 'read',
     inputSchema: toJsonSchema(registered.inputSchema),
+    ...(registered.outputSchema ? { outputSchema: toJsonSchema(registered.outputSchema, 'output') } : {}),
   };
 }
 
@@ -531,7 +557,7 @@ function buildLassoxGateway(options: LassoxGatewayOptions, apiKey: string, redac
       }
 
       const result = await tool.handler(parsed.data as Record<string, unknown>);
-      return normalizeResult(result, redactor, SUMMARIES.get(name) ?? 'Lasso X gateway result.');
+      return inForm(normalizeResult(result, redactor, SUMMARIES.get(name) ?? 'Lasso X gateway result.'), tool.outputSchema);
     } catch (error) {
       return errorResult(formatUnknownError(error), failureMetadata(error));
     }
@@ -658,6 +684,25 @@ function jsonResult(text: string, structuredContent: unknown): GatewayToolResult
   return {
     content: [{ type: 'text', text: `${text}\n\n${JSON.stringify(data)}` }],
     structuredContent: data,
+  };
+}
+
+/**
+ * A successful result of a tool with a fixed form, as the host gets it: with structuredContent only when the (redacted)
+ * data fits the form. One that does not fit goes on as text only, behind the note that the call succeeded, and is not
+ * an error: the host sees the missing structuredContent and passes the text on.
+ */
+function inForm(result: GatewayToolResult, outputSchema: z.ZodType | undefined): GatewayToolResult {
+  if (!outputSchema || result.isError) return result;
+  if (result.structuredContent !== undefined && outputSchema.safeParse(result.structuredContent).success) return result;
+  const texts = result.content.filter(entry => entry.text !== OUTPUT_NOT_IN_FORM_NOTE);
+  const data = result.structuredContent === undefined ? [] : [{ type: 'text' as const, text: JSON.stringify(result.structuredContent) }];
+  // The summary text of a structured result already holds the data as JSON; the note goes first, the data once.
+  return {
+    content: [
+      { type: 'text', text: OUTPUT_NOT_IN_FORM_NOTE },
+      ...(result.structuredContent === undefined ? texts : data),
+    ],
   };
 }
 

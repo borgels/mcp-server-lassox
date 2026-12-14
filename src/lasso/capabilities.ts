@@ -66,6 +66,35 @@ export const LASSO_CAPABILITIES: LassoCapability[] = [
     keywords: ['current', 'entity', 'company', 'production unit', 'person', 'fields', 'projection'],
   },
   {
+    id: 'cvr_company_profile',
+    title: 'Get Company Profile',
+    description:
+      'One company in a fixed form: name, CVR, status, form, address, industry, founding date, employees, management, owners and the key figures of the latest two annual reports.',
+    risk: 'read',
+    examples: [{ cvr: '41526374' }, { lassoId: 'CVR-1-41526374' }],
+    identifierFormats: ['8-digit CVR number', 'CVR-1-{cvr}'],
+    safetyNotes: [
+      'Read-only. Two Lasso X requests: the CVR record and the annual reports.',
+      'complete=false when the annual reports could not be read; the CVR part still stands.',
+    ],
+    keywords: [
+      'profile',
+      'company',
+      'overview',
+      'lookup',
+      'firmaopslag',
+      'nøgletal',
+      'key figures',
+      'revenue',
+      'profit',
+      'equity',
+      'employees',
+      'management',
+      'owners',
+      'how is',
+    ],
+  },
+  {
     id: 'cvr_batch_get_entities',
     title: 'Batch Get CVR Entities',
     description:
